@@ -1,6 +1,6 @@
 # Modular Routers for Minecraft 1.7.10
 
-[Modular Routers](https://github.com/desht/ModularRouters) 1.12.2-3.3.0-33 的非官方 1.7.10 移植版。
+[Modular Routers](https://github.com/desht/ModularRouters) 1.12.2-3.3.0-33 的非官方 1.7.10 移植版（由GPT-6.2-Astra Ultra Fast 移植）。
 
 物品路由器：一个方块 + 一组可插拔模块，按顺序对相邻容器、世界方块和玩家背包做物品/流体搬运。
 支持抽取、发送（Mk1–Mk3）、分拣、虚空、放掷、放置、破坏、销毁、检测、投掷、玩家背包、造桥、流体、接收等模块，
