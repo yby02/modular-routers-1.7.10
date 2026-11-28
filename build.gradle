@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.9'
+}
+
+group = 'me.desht.modularrouters'
+version = '1.7.10-1.1.0'
+base { archivesName = 'modular-routers' }
+
+// Only the descriptors used by the integration are compiled here. Waila supplies the runtime API.
+def wailaGameClasspath = sourceSets.main.compileClasspath
+sourceSets {
+    wailaApi {
+        java.srcDirs = ['src/compileOnlyWaila/java']
+        compileClasspath = wailaGameClasspath
+    }
+}
+sourceSets.main.compileClasspath += sourceSets.wailaApi.output
+tasks.named('compileJava') { dependsOn tasks.named('compileWailaApiJava') }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(8) }
+}
+
+minecraft { mcVersion.set('1.7.10') }
+repositories { mavenCentral() }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+if (providers.gradleProperty('manaJar').isPresent()) { apply from: 'tools/smoke.gradle' }
+
+if (providers.gradleProperty('clientGuiProbe').isPresent()) { apply from: 'tools/client-gui.gradle' }

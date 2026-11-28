@@ -1,0 +1,15 @@
+[
+  {
+    "modid": "modularrouters",
+    "name": "Modular Routers",
+    "description": "Item routing modules for Minecraft Forge 1.7.10.",
+    "version": "1.7.10-1.1.0",
+    "mcversion": "1.7.10",
+    "url": "https://github.com/desht/ModularRouters",
+    "authorList": [
+      "Des Herriott (original)",
+      "1.7.10 backport"
+    ],
+    "credits": "Based on Modular Routers 1.12.2-3.3.0-33, used under the MIT license."
+  }
+]

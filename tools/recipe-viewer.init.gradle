@@ -1,0 +1,15 @@
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    def neiMods = project.file(project.property('neiMods'))
+    def probe = project.sourceSets.create('recipeViewer') {
+        java.srcDirs = [project.file('tools/recipe-viewer')]
+        compileClasspath += project.sourceSets.main.compileClasspath
+        compileClasspath += project.fileTree(neiMods) { include 'CodeChickenCore-*.jar', 'CodeChickenLib-*.jar', 'NotEnoughItems-*.jar' }
+    }
+    project.tasks.register('recipeViewerJar', Jar) {
+        archiveBaseName = 'router-recipe-viewer-probe'
+        archiveVersion = '1'
+        archiveClassifier = 'dev'
+        from probe.output
+    }
+}

@@ -1,0 +1,21 @@
+// Export the resolved obfuscated Forge client libraries without starting a game or rebuilding the mod.
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def target = root.tasks.named('runObfClient')
+    root.tasks.register('exportClientRuntime') {
+        dependsOn root.tasks.named('extractNatives2')
+        doLast {
+            def launch = target.get()
+            def libraries = launch.classpath.files.findAll { it.exists() && it.isFile() }
+            def spec = [
+                mainClass: launch.mainClass.get(),
+                classpath: libraries.collect { it.absolutePath },
+                assetsDir: launch.assetsDirectory.get().asFile.absolutePath,
+                nativesDir: root.file('run/natives/lwjgl2').absolutePath
+            ]
+            def output = root.file('build/client-runtime.json')
+            output.parentFile.mkdirs()
+            output.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(spec)), 'UTF-8')
+        }
+    }
+}

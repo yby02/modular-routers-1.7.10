@@ -1,0 +1,48 @@
+// Applied only for the dedicated-server integration test.
+sourceSets {
+    smoke {
+        java.srcDirs = [file('tools/smoke')]
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+}
+
+tasks.register('smokeJar', Jar) {
+    archiveBaseName = 'router-integration-probe'
+    archiveClassifier = 'dev'
+    from sourceSets.smoke.output
+}
+
+def probe = tasks.named('reobfSmokeJar')
+def production = tasks.named('reobfJar')
+def mana = file(providers.gradleProperty('manaJar').get())
+def muya = file(providers.gradleProperty('muyaJar').get())
+def instance = layout.buildDirectory.dir('server-smoke/' + UUID.randomUUID().toString()).get().asFile
+def result = new File(instance, 'result.txt')
+def mode = providers.gradleProperty('probeMode').getOrElse('logistics')
+def steps = providers.gradleProperty('probeSteps').getOrElse('container,world,drawers')
+def additions = providers.gradleProperty('probeMods').getOrElse('').split(';').findAll { it }.collect { file(it) }
+tasks.named('runObfServer').configure {
+    dependsOn production, probe
+    workingDir instance
+    extraJvmArgs.addAll('-Xmx4G', '-Dfile.encoding=UTF-8', '-Drouter.smoke.result=' + result.absolutePath, '-Drouter.smoke.mode=' + mode, '-Drouter.smoke.steps=' + steps)
+    doFirst {
+        if (mode != "parity-aux-final" && (!mana.isFile() || !muya.isFile())) throw new GradleException('Missing ManaMetalMod or Muya jar')
+        def mods = new File(instance, 'mods')
+        mods.mkdirs()
+        project.copy {
+            from(production.get().archiveFile, probe.get().archiveFile, additions)
+            if (mode != "parity-aux-final") from(mana, muya)
+            into mods
+        }
+        // Each invocation uses a new world and an ephemeral loopback port.
+        new File(instance, 'eula.txt').text = 'eula=true\n'
+        new File(instance, 'server.properties').text = 'server-ip=127.0.0.1\nserver-port=0\nonline-mode=false\nlevel-type=FLAT\nlevel-seed=1710\nview-distance=3\ndifficulty=0\nspawn-animals=false\nspawn-monsters=false\n'
+        logger.lifecycle('Smoke server directory: ' + instance)
+    }
+    doLast {
+        if (!result.isFile() || !result.getText('UTF-8').startsWith('PASS')) {
+            throw new GradleException('Integration probe failed: ' + (result.isFile() ? result.text : instance))
+        }
+        logger.lifecycle(result.getText('UTF-8'))
+    }
+}

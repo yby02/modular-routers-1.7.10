@@ -1,0 +1,12 @@
+sourceSets {
+    clientGuiProbe {
+        java.srcDirs = [file('tools/client-gui')]
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+}
+
+tasks.register('clientGuiProbeJar', Jar) {
+    archiveBaseName = 'router-client-gui-probe'
+    archiveClassifier = 'dev'
+    from sourceSets.clientGuiProbe.output
+}
