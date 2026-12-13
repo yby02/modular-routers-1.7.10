@@ -3,6 +3,8 @@ package me.desht.modularrouters.legacy;
 import com.google.common.base.Predicate;
 import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.eventhandler.Event;
+import io.netty.channel.Channel;
+import io.netty.channel.local.LocalChannel;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -46,8 +48,18 @@ final class WorldModules {
         FakePlayer player = ref == null ? null : ref.get();
         if (player == null || player.worldObj != tile.getWorldObj()) {
             player = new FakePlayer((WorldServer)tile.getWorldObj(), PROFILE);
+            // FML's PLAYER target reads channel attributes directly, bypassing sendPacket.
+            // An unconnected channel has no dispatcher, so sends to this fake player have no recipients.
+            NetworkManager network = new NetworkManager(false) {
+                private Channel channel;
+
+                @Override public synchronized Channel channel() {
+                    if (channel == null) channel = new LocalChannel();
+                    return channel;
+                }
+            };
             // Vanilla harvest and Forge interaction callbacks may send a packet even for a fake player.
-            new NetHandlerPlayServer(MinecraftServer.getServer(), new NetworkManager(false), player) {
+            new NetHandlerPlayServer(MinecraftServer.getServer(), network, player) {
                 @Override public void sendPacket(Packet packet) {}
             };
             player.theItemInWorldManager.setGameType(WorldSettings.GameType.SURVIVAL);

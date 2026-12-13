@@ -3,6 +3,7 @@ package me.desht.modularrouters.legacy;
 import java.util.List;
 import java.util.UUID;
 import com.mojang.authlib.GameProfile;
+import cpw.mods.fml.common.network.FMLOutboundHandler;
 import net.minecraft.block.Block;
 import net.minecraft.entity.boss.EntityWither;
 import net.minecraft.entity.item.EntityItem;
@@ -18,6 +19,7 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.WorldSettings;
 import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.common.util.ForgeDirection;
 
 /** Isolated survival break/place and explosion test against registered blocks in the production world. */
 public final class BlockChecks {
@@ -49,6 +51,9 @@ public final class BlockChecks {
             ItemStack routerItem=new ItemStack(ModularRouters.router);
             place(routerItem,player,world,x,y,z);
             RouterTile first=(RouterTile)world.getTileEntity(x,y,z);
+            EntityPlayerMP routerPlayer=WorldModules.player(first,ForgeDirection.EAST);
+            require(FMLOutboundHandler.OutboundTarget.PLAYER.selectNetworks(routerPlayer,null,null).isEmpty(),
+                    "FML sends to the router fake player have no recipients");
             ItemStack module=new ItemStack(ModularRouters.module,1,5);
             Settings.tag(module).setInteger("Direction",5);
             ItemStack buffer=new ItemStack(Items.iron_ingot,13);
