@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'me.desht.modularrouters'
-version = '1.7.10-1.1.0'
+version = '1.7.10-1.1.1'
 base { archivesName = 'modular-routers' }
 
 // Only the descriptors used by the integration are compiled here. Waila supplies the runtime API.

@@ -7,7 +7,7 @@
 以及速度 / 堆叠 / 范围 / 安全 / 伪装 / 同步 / 流体传输 / 消声 / 爆炸升级与批量物品、Mod 分拣、正则、检测过滤器。
 
 - modid：`modularrouters`
-- 版本：`1.7.10-1.1.0`
+- 版本：`1.7.10-1.1.1`
 - 依赖：无硬依赖；可选 Waila、NEI（配方页）
 
 ## 构建
@@ -28,7 +28,7 @@ JAVA_HOME=/path/to/jdk-17 JAVA8_HOME=/path/to/jdk-8 \
   gradle -Porg.gradle.java.installations.fromEnv=JAVA8_HOME,JAVA17_HOME reobfJar
 ```
 
-产物在 `build/libs/modular-routers-1.7.10-1.1.0.jar`。
+产物在 `build/libs/modular-routers-1.7.10-1.1.1.jar`。
 
 ## 目录
 

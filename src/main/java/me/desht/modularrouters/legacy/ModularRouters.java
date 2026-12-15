@@ -10,7 +10,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraftforge.common.config.Configuration;
 
-@Mod(modid = "modularrouters", name = "Modular Routers", version = "1.7.10-1.1.0", acceptedMinecraftVersions = "[1.7.10]", guiFactory="me.desht.modularrouters.legacy.ConfigGuiFactory")
+@Mod(modid = "modularrouters", name = "Modular Routers", version = "1.7.10-1.1.1", acceptedMinecraftVersions = "[1.7.10]", guiFactory="me.desht.modularrouters.legacy.ConfigGuiFactory")
 public class ModularRouters {
     @Mod.Instance("modularrouters") public static ModularRouters instance;
     @SidedProxy(clientSide="me.desht.modularrouters.legacy.ClientGuiHandler", serverSide="me.desht.modularrouters.legacy.GuiHandler")
@@ -82,4 +82,3 @@ public class ModularRouters {
         if(e.getSide().isClient()) registerClient();
     }
 }
-
